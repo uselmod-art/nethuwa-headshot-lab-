@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10091f"><title>NETHUWA SENSI LAB</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0b0713;--panel:#171026;--purple:#9b5cff;--pink:#e05bff;--text:#f7f1ff;--muted:#b7a9ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#38205d,var(--bg) 55%);color:var(--text);font:15px system-ui,Arial;padding:18px}
+main{max-width:560px;margin:auto}.brand{text-align:center;margin:10px 0 20px}.logo{width:104px;height:104px;border-radius:26px;border:2px solid var(--purple);box-shadow:0 0 28px #9b5cff66}.brand h1{font-size:24px;margin:10px 0 2px;letter-spacing:1px}.brand p{color:var(--muted);margin:0}
+.card{background:linear-gradient(145deg,#1d1430,#120d1e);border:1px solid #49336b;border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 8px 28px #0005}
+label{display:block;font-weight:650;margin:12px 0 7px}select,input[type=number]{width:100%;background:#0d0917;color:white;border:1px solid #60458b;border-radius:11px;padding:12px;font-size:15px}
+input[type=range]{width:100%;accent-color:#b56bff}.rangehead{display:flex;justify-content:space-between;align-items:center}.value{color:#d6aaff;font-weight:800;font-size:18px}
+button{border:0;border-radius:12px;padding:13px 16px;background:linear-gradient(90deg,#843cff,#d34cff);color:white;font-weight:800;font-size:15px;width:100%;margin-top:14px}
+.out{white-space:pre-wrap;line-height:1.8;background:#0c0815;border:1px solid #46305f;border-radius:12px;padding:13px;margin-top:12px;font-weight:650}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.practice{height:120px;border:1px dashed #9d70d5;border-radius:13px;display:grid;place-items:center;color:#d7b8ff;touch-action:pan-y;user-select:none}
+</style></head><body><main>
+<header class="brand"><img class="logo" src="nethuwa-logo.png" alt="Nethuwa logo"><h1>NETHUWA SENSI LAB</h1><p>Free Fire • Manual sensitivity helper</p></header>
+<section class="card">
+<label for="phone">iPhone Model</label><select id="phone"></select>
+<label for="fingers">Finger Setup</label><select id="fingers"><option>2 Finger</option><option>3 Finger</option><option>4 Finger</option></select>
+<label for="issue">Aim issue</label><select id="issue"><option value="normal">Normal</option><option value="body">Aim sticks to body</option><option value="overdrag">Over-drag</option><option value="shake">Aim shakes</option><option value="slow">Drag feels slow</option></select>
+<label for="general">General Sensitivity (0–200)</label><input id="general" type="number" min="0" max="200" value="195">
+<div class="rangehead"><label for="fire">Fire Button Size</label><span class="value" id="fireVal">53%</span></div>
+<input id="fire" type="range" min="30" max="100" step="1" value="53">
+<p class="note">Fire button size is a suggested in-game HUD percentage. Set it manually in Free Fire → Settings → Controls → Custom HUD.</p>
+<button id="make">Generate My Sensi</button>
+<div id="output" class="out">Choose your settings and tap Generate My Sensi.</div>
+<button id="copy">Copy Profile</button>
+</section>
+<section class="card"><h3>Drag Practice</h3><div class="practice" id="practice">Swipe upward here to practise your drag</div><p class="note">Practice counter works only inside this page. It does not control Free Fire or lock onto enemies.</p><div id="count">Upward drags: 0</div></section>
+<p class="note">This is a manual helper only. It cannot change Free Fire settings automatically, detect your exact iPhone model, or provide auto-aim/head-lock. iPhone 18 model labels are included as selectable profile names; tune them by testing on your device.</p>
+</main>
+<script>
+const models=['iPhone 8','iPhone 8 Plus','iPhone X','iPhone XR','iPhone XS','iPhone XS Max','iPhone SE (1st gen)','iPhone SE (2nd gen)','iPhone SE (3rd gen)','iPhone 11','iPhone 11 Pro','iPhone 11 Pro Max','iPhone 12 mini','iPhone 12','iPhone 12 Pro','iPhone 12 Pro Max','iPhone 13 mini','iPhone 13','iPhone 13 Pro','iPhone 13 Pro Max','iPhone 14','iPhone 14 Plus','iPhone 14 Pro','iPhone 14 Pro Max','iPhone 15','iPhone 15 Plus','iPhone 15 Pro','iPhone 15 Pro Max','iPhone 16','iPhone 16 Plus','iPhone 16 Pro','iPhone 16 Pro Max','iPhone 17','iPhone 17 Pro','iPhone 17 Pro Max','iPhone 18','iPhone 18 Pro','iPhone 18 Pro Max'];
+const phone=document.getElementById('phone');models.forEach(m=>{let o=document.createElement('option');o.textContent=m;phone.appendChild(o)});phone.value='iPhone SE (2nd gen)';
+const fire=document.getElementById('fire'), fireVal=document.getElementById('fireVal');fire.addEventListener('input',()=>fireVal.textContent=fire.value+'%');
+let profile='';
+document.getElementById('make').onclick=()=>{let g=Math.max(0,Math.min(200,Number(document.getElementById('general').value)||0));let issue=document.getElementById('issue').value;g=Math.max(0,Math.min(200,g+({body:5,overdrag:-7,shake:-10,slow:4,normal:0}[issue])));profile=`NETHUWA SENSI LAB\\nDevice: ${phone.value}\\nSetup: ${document.getElementById('fingers').value}\\nGeneral: ${g}\\nRed Dot: ${Math.max(0,g-5)}\\n2X: ${Math.max(0,g-17)}\\n4X: ${Math.max(0,g-35)}\\nSniper: 95\\nFree Look: 130\\nFire Button Size: ${fire.value}%\\n\\nSet these manually in Free Fire HUD and sensitivity settings.`;document.getElementById('output').textContent=profile;};
+document.getElementById('copy').onclick=async()=>{if(!profile){document.getElementById('make').click()}try{await navigator.clipboard.writeText(profile);document.getElementById('copy').textContent='Copied!'}catch(e){document.getElementById('output').textContent=profile+'\\n\\nSelect and copy the text manually.'}};
+let n=0,lastY=null;const p=document.getElementById('practice');p.addEventListener('touchstart',e=>lastY=e.touches[0].clientY,{passive:true});p.addEventListener('touchend',e=>{if(lastY!==null&&lastY-e.changedTouches[0].clientY>20){n++;document.getElementById('count').textContent='Upward drags: '+n}lastY=null},{passive:true});p.addEventListener('mouseup',()=>{});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>
